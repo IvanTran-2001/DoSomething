@@ -1,3 +1,3 @@
 # Security
 
-Share suspected vulnerabilities privately with the founders during local development. Use synthetic reproductions and redact credentials and location data. Establish a private reporting channel before publication.
+[Report a vulnerability privately on GitHub](https://github.com/IvanTran-2001/DoSomething/security/advisories/new). Include the affected revision, impact and steps to reproduce with synthetic data. Omit credentials, personal notes and location traces. Keep vulnerability details out of public issues.

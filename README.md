@@ -1,5 +1,7 @@
 # DoSomething
 
+[![CI](https://github.com/IvanTran-2001/DoSomething/actions/workflows/ci.yml/badge.svg)](https://github.com/IvanTran-2001/DoSomething/actions/workflows/ci.yml)
+
 A mobile assistant for remembering things you want to try and rediscovering them when the moment fits. This scaffold displays the app name. It collects no personal data.
 
 ## Run locally
@@ -21,7 +23,7 @@ See the [workspace decision](docs/adr/0001-workspace.md), [roadmap](ROADMAP.md) 
 
 ## Project status
 
-Local development only. Public naming, ownership and project licensing are pending. The [Expo template licence](docs/EXPO-TEMPLATE-LICENSE) covers upstream template material.
+Early development. The project name is provisional. Ownership and project licensing are pending. External contributions are on hold. The [Expo template licence](docs/EXPO-TEMPLATE-LICENSE) covers upstream template material.
 
 ## Memory domain
 
