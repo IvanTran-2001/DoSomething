@@ -4,6 +4,7 @@
   "packageManager": "pnpm@10.34.11",
   "scripts": {
     "start": "pnpm --filter @dosomething/mobile start",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   }
 }

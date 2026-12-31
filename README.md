@@ -9,6 +9,7 @@ Use Node.js 24 and pnpm 10.34.11. From the repository root run
 ```sh
 pnpm install --frozen-lockfile
 pnpm typecheck
+pnpm test
 pnpm start
 ```
 
@@ -21,3 +22,7 @@ See the [workspace decision](docs/adr/0001-workspace.md), [roadmap](ROADMAP.md) 
 ## Project status
 
 Local development only. Public naming, ownership and project licensing are pending. The [Expo template licence](docs/EXPO-TEMPLATE-LICENSE) covers upstream template material.
+
+## Memory domain
+
+The [memory store](packages/domain/src/memory.ts) supports capture, lookup by ID and newest-first listing in one session. It is independent of the mobile UI. Run `pnpm test` with Node 24 to exercise the [acceptance criteria](docs/memory.md) using synthetic data.

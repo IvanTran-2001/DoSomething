@@ -1,6 +1,6 @@
 # Proposed increments
 
-1. Test capture and retrieval in memory using synthetic text. Agree on the smallest useful memory record first.
+1. Completed in the domain package — capture and retrieve synthetic notes in memory.
 2. Connect a simple capture form and list. Verify both mobile platforms.
 3. Add durable storage and test retrieval after a restart.
 
