@@ -1,12 +1,22 @@
 # Working on DoSomething
 
-Read README.md and the relevant records under docs/adr before editing. The blueprint is a working draft. Treat proposed features as future work.
+## Review boundary
 
-- Make one reviewable change at a time. Start features with a short issue or local acceptance criteria. Explain data flow, trade-offs, edge cases, checks and limitations.
-- Keep apps/mobile/App.tsx limited to root providers, global configuration and the entry screen or navigator. Group screens, components and hooks under src/features/<feature> in the mobile app.
-- Keep React Native screens in apps/mobile. Put reusable business rules in plain strict TypeScript when they emerge. Pass clocks, storage and provider access into those rules explicitly.
-- Keep future AI calls behind typed interfaces. Validate outputs before using them. Test with deterministic fakes and synthetic inputs. Keep credentials off the client.
-- Avoid new dependencies without explaining their cost. Measure slow paths before optimising. Keep network and expensive work out of render functions.
-- Use the pinned pnpm version. Run pnpm typecheck and relevant tests. Add behavioural tests with the first domain logic. Report unverified platforms.
-- Never commit secrets, personal captures or real location traces. No live providers, background location or bookings in the first slice.
-- Seek founder review for major architecture changes, licensing and publication. Keep work local until explicitly authorised.
+- Before each new implementation task, inspect the current branch, remote, status, diff and untracked files. Review the previous task's work for secrets, personal data and unrelated edits. Run relevant checks, stage only the reviewed task files, commit and push to the matching feature branch. Verify the remote tip. Skip an empty checkpoint. Never force-push.
+- For the previous task, create or update a pull request into main using the repository template. Verify the diff and head SHA. Wait for required checks, resolve review blockers and merge only that verified head through GitHub. Do not bypass protections or merge unrelated PRs. Confirm the merge and start the next task on a fresh feature branch from updated main. See [review workflow](docs/contributing/review.md).
+- Leave the work created during the current task unstaged, uncommitted and unpushed for review. Follow-up fixes during the same review belong to that task. Questions, explanations and read-only checks never trigger a push.
+- If ownership of a change is unclear, leave it untouched. Report any checkpoint failure. Explicit current instructions take precedence.
+
+## Find the relevant guidance
+
+Start with [the docs index](docs/README.md). Read only the topics needed for the change and the applicable AGENTS.md files from repository root down to the target directory. Deeper guidance applies to its subtree. Add local guidance only for recurring rules. Keep tool-specific notes beside that tool.
+
+- Mobile UI and persistence → [mobile guide](apps/mobile/AGENTS.md).
+- Shared rules → [domain guide](packages/domain/AGENTS.md).
+- Future AI work → [integration notes](docs/ai/README.md). Treat the blueprint as provisional.
+
+## Delivery
+
+- Keep changes incremental. State acceptance criteria, explain data flow and trade-offs, and update affected guides. Record major decisions under docs/adr after review.
+- Use pinned pnpm, run pnpm typecheck and pnpm test, and report unverified platforms. Explain new dependencies and measure before optimising.
+- Use synthetic test data. Never publish credentials, personal captures, private traces or local paths. Keep provider secrets off the client. Seek founder review for licensing, major architecture changes and releases.
