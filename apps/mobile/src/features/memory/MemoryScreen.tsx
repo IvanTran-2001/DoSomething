@@ -14,7 +14,7 @@ import { searchMemories } from './search';
 import { styles } from './styles';
 
 export function MemoryScreen() {
-  const { memories, capture, edit, remove, status, retry } = useMemories();
+  const { memories, capture, edit, remove, previewLink, status, retry } = useMemories();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Memory | null>(null);
   const results = searchMemories(memories, query);
@@ -51,7 +51,7 @@ export function MemoryScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         data={results}
-        renderItem={({ item }) => <MemoryCard memory={item} onEdit={setSelected} />}
+        renderItem={({ item }) => <MemoryCard memory={item} onEdit={setSelected} onPreview={previewLink} />}
         ListHeaderComponent={
           <View>
             <Wordmark />

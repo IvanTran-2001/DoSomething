@@ -4,6 +4,8 @@
 
 A mobile assistant for remembering things you want to try and rediscovering them when the moment fits. Type an idea or paste a link and tap **Remember**. The list shows the newest captures first. Memories persist in SQLite on this device. Search saved text or tap Edit to change or permanently delete a note. There is no cloud sync. Use synthetic notes while testing.
 
+Save a web link with or without a note. [Link previews](docs/links.md) are optional. The app contacts a site only when you choose to load its preview, open the link or view a thumbnail.
+
 ## Run locally
 
 Use Node.js 24 and pnpm 10.34.11. From the repository root run

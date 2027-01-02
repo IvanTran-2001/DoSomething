@@ -1,7 +1,14 @@
+export interface LinkPreview {
+  readonly title: string;
+  readonly description: string;
+  readonly imageUrl?: string;
+}
+
 export interface Memory {
   readonly id: string;
   readonly text: string;
   readonly capturedAt: string;
+  readonly preview?: LinkPreview;
 }
 
 export function validateMemoryText(text: string): void {
