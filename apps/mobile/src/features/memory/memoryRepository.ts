@@ -23,6 +23,17 @@ export async function createMemoryRepository(db: Database, now: () => Date) {
       return Object.freeze({ id: String(result.lastInsertRowId), text, capturedAt });
     },
 
+    async edit(id: string, text: string): Promise<void> {
+      validateMemoryText(text);
+      const result = await db.runAsync('UPDATE memories SET text = ? WHERE id = ?', text, id);
+      if (result.changes !== 1) throw new Error('Memory no longer exists');
+    },
+
+    async remove(id: string): Promise<void> {
+      const result = await db.runAsync('DELETE FROM memories WHERE id = ?', id);
+      if (result.changes !== 1) throw new Error('Memory no longer exists');
+    },
+
     async list(): Promise<readonly Memory[]> {
       // Sort by the numeric key even though the domain exposes string IDs.
       const rows = await db.getAllAsync<Memory>(

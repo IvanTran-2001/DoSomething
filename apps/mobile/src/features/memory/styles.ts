@@ -12,6 +12,12 @@ export const styles = StyleSheet.create({
     ...typography.body, padding: space.xs, minHeight: 96, maxHeight: 180,
     textAlignVertical: 'top', borderBottomWidth: 1, borderBottomColor: colors.rule,
   },
+  actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' },
+  action: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
+  search: {
+    ...typography.body, flex: 1, minHeight: 46, borderBottomWidth: 1,
+    borderColor: colors.muted, paddingHorizontal: space.xs,
+  },
   notice: { marginTop: space.sm },
   section: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xl },
   count: { color: colors.pen },

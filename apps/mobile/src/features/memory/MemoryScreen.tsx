@@ -1,22 +1,28 @@
 import type { Memory } from '@dosomething/domain';
-import { useRef } from 'react';
-import { FlatList, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { FlatList, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Wordmark } from '../../ui/Wordmark';
 import { InkButton } from '../../ui/InkButton';
 import { MarkedHeading } from '../../ui/MarkedHeading';
 import { PaperPage } from '../../ui/PaperPage';
 import { PaperText } from '../../ui/PaperText';
-import { CaptureForm } from './components/CaptureForm';
+import { MemoryForm } from './components/MemoryForm';
 import { MemoryCard } from './components/MemoryCard';
 import { useMemories } from './hooks/useMemories';
+import { colors } from '../../ui/theme';
+import { searchMemories } from './search';
 import { styles } from './styles';
 
 export function MemoryScreen() {
-  const { memories, capture, status, retry } = useMemories();
+  const { memories, capture, edit, remove, status, retry } = useMemories();
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<Memory | null>(null);
+  const results = searchMemories(memories, query);
   const list = useRef<FlatList<Memory>>(null);
 
   async function save(text: string) {
     await capture(text);
+    setQuery('');
     list.current?.scrollToOffset({ offset: 0 });
   }
 
@@ -44,27 +50,67 @@ export function MemoryScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        data={memories}
-        renderItem={({ item }) => <MemoryCard memory={item} />}
+        data={results}
+        renderItem={({ item }) => <MemoryCard memory={item} onEdit={setSelected} />}
         ListHeaderComponent={
           <View>
             <Wordmark />
             <PaperText accessibilityRole="header" variant="title" style={styles.title}>What would you like to try?</PaperText>
-            <CaptureForm onSave={save} />
+            <MemoryForm onSave={save} />
             <PaperText variant="caption" style={styles.notice}>Saved on this device.</PaperText>
             <View style={styles.section}>
               <MarkedHeading>Memories</MarkedHeading>
-              <PaperText accessibilityLiveRegion="polite" style={styles.count}>{memories.length}</PaperText>
+              <PaperText accessibilityLiveRegion="polite" style={styles.count}>{results.length}</PaperText>
+            </View>
+            <View style={styles.actions}>
+              <TextInput
+                accessibilityLabel="Search memories"
+                style={styles.search}
+                placeholder="Search memories"
+                placeholderTextColor={colors.muted}
+                autoCorrect={false}
+                value={query}
+                onChangeText={setQuery}
+              />
+              {!!query && (
+                <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
+                  style={styles.action} onPress={() => setQuery('')}>
+                  <PaperText variant="caption" style={styles.count}>Clear</PaperText>
+                </Pressable>
+              )}
             </View>
           </View>
         }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <PaperText variant="label">No memories yet</PaperText>
-            <PaperText variant="caption">Add an idea or paste a link above.</PaperText>
+            <PaperText variant="label">{query.trim() ? 'No matching memories' : 'No memories yet'}</PaperText>
+            <PaperText variant="caption">{query.trim() ? 'Try another search.' : 'Add an idea or paste a link above.'}</PaperText>
           </View>
         }
       />
+      {selected && (
+        <Modal animationType="slide" onRequestClose={() => setSelected(null)}>
+          <PaperPage>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+              <MarkedHeading>Edit memory</MarkedHeading>
+              <MemoryForm
+                onSave={async text => {
+                  await edit(selected.id, text);
+                  setSelected(null);
+                }}
+                editing={{
+                  text: selected.text,
+                  cancel: () => setSelected(null),
+                  remove: async () => {
+                    await remove(selected.id);
+                    setSelected(null);
+                  },
+                }}
+              />
+            </ScrollView>
+          </PaperPage>
+        </Modal>
+      )}
     </PaperPage>
   );
 }

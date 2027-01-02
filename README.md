@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/IvanTran-2001/DoSomething/actions/workflows/ci.yml/badge.svg)](https://github.com/IvanTran-2001/DoSomething/actions/workflows/ci.yml)
 
-A mobile assistant for remembering things you want to try and rediscovering them when the moment fits. Type an idea or paste a link and tap **Remember**. The list shows the newest captures first. Memories persist in SQLite on this device. There is no cloud sync or in-app deletion yet. Use synthetic notes while testing.
+A mobile assistant for remembering things you want to try and rediscovering them when the moment fits. Type an idea or paste a link and tap **Remember**. The list shows the newest captures first. Memories persist in SQLite on this device. Search saved text or tap Edit to change or permanently delete a note. There is no cloud sync. Use synthetic notes while testing.
 
 ## Run locally
 

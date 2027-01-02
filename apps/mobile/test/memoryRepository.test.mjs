@@ -6,15 +6,18 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { createMemoryRepository } from '../src/features/memory/memoryRepository.ts';
 
+import { searchMemories } from '../src/features/memory/search.ts';
+
 const now = () => new Date('2026-01-01T00:00:00Z');
 
 // Run the mobile repository's SQL against real SQLite without loading Expo.
 function adapter(db) {
   return {
     execAsync: async sql => db.exec(sql),
-    runAsync: async (sql, ...params) => ({
-      lastInsertRowId: db.prepare(sql).run(...params).lastInsertRowid,
-    }),
+    runAsync: async (sql, ...params) => {
+      const { lastInsertRowid, changes } = db.prepare(sql).run(...params);
+      return { lastInsertRowId: lastInsertRowid, changes };
+    },
     getAllAsync: async sql => db.prepare(sql).all().map(row => ({ ...row })),
   };
 }
@@ -52,5 +55,40 @@ test('blank input and failed writes leave the original list intact', async t => 
   await assert.rejects(repo.capture(' \t'), /blank/);
   db.exec('PRAGMA query_only = ON');
   await assert.rejects(repo.capture('See the stars'), /readonly/);
+  await assert.rejects(repo.edit(saved.id, 'New text'), /readonly/);
+  await assert.rejects(repo.remove(saved.id), /readonly/);
   assert.deepEqual(await repo.list(), [saved]);
+});
+
+test('editing preserves capture order and deletion persists across restarts', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'dosomething-'));
+  const file = join(dir, 'notes.db');
+  let db = new DatabaseSync(file);
+  t.after(() => {
+    if (db.isOpen) db.close();
+    rmSync(dir, { recursive: true });
+  });
+  const repo = await createMemoryRepository(adapter(db), now);
+  const first = await repo.capture('First');
+  const second = await repo.capture('Second');
+  await assert.rejects(repo.edit(first.id, '  '), /blank/);
+  const text = "  Try a painter's workshop 🎨 ";
+  await repo.edit(first.id, text);
+  assert.deepEqual(await repo.list(), [second, { ...first, text }]);
+  await repo.remove(second.id);
+  await assert.rejects(repo.edit(second.id, 'Gone'), /no longer exists/);
+  await assert.rejects(repo.remove(second.id), /no longer exists/);
+  db.close();
+  db = new DatabaseSync(file);
+  const reopened = await createMemoryRepository(adapter(db), now);
+  assert.deepEqual(await reopened.list(), [{ ...first, text }]);
+});
+
+test('search ignores case and handles literal symbols, Unicode and empty input', () => {
+  const notes = [{ text: 'Café 100%' }, { text: 'Cafe 1000' }];
+  assert.deepEqual(searchMemories(notes, ' CAFE\u0301 '), [notes[0]]);
+  assert.deepEqual(searchMemories(notes, '100%'), [notes[0]]);
+  assert.deepEqual(searchMemories(notes, 'missing'), []);
+  assert.deepEqual(searchMemories(notes, 'caf'), notes);
+  assert.equal(searchMemories(notes, ' '), notes);
 });

@@ -45,5 +45,19 @@ export function useMemories() {
     setMemories(previous => [saved, ...previous]);
   }
 
-  return { memories, capture, status, retry };
+  async function edit(id: string, text: string) {
+    const repo = await connect();
+    await repo.edit(id, text);
+    setMemories(previous => previous.map(item =>
+      item.id === id ? Object.freeze({ ...item, text }) : item
+    ));
+  }
+
+  async function remove(id: string) {
+    const repo = await connect();
+    await repo.remove(id);
+    setMemories(previous => previous.filter(item => item.id !== id));
+  }
+
+  return { memories, capture, edit, remove, status, retry };
 }
