@@ -4,6 +4,10 @@ export interface Memory {
   readonly capturedAt: string;
 }
 
+export function validateMemoryText(text: string): void {
+  if (!text.trim()) throw new Error('Memory text cannot be blank');
+}
+
 interface MemorySources {
   nextId: () => string;
   now: () => Date;
@@ -14,7 +18,7 @@ export function createMemoryStore({ nextId, now }: MemorySources) {
 
   return {
     capture(text: string): Memory {
-      if (!text.trim()) throw new Error('Memory text cannot be blank');
+      validateMemoryText(text);
 
       const id = nextId();
       if (!id.trim()) throw new Error('Memory ID cannot be blank');
