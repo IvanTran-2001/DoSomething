@@ -19,7 +19,7 @@ If your pnpm version differs, replace each occurrence of `pnpm` above with `npx 
 
 Expo loads [index.ts](apps/mobile/index.ts), which registers [App.tsx](apps/mobile/App.tsx) as the React Native root. Strict TypeScript checks the app without emitting JavaScript. Expo handles bundling.
 
-See the [workspace decision](docs/adr/0001-workspace.md), [roadmap](ROADMAP.md) and [agent guide](AGENTS.md).
+See the [documentation index](docs/README.md), [workspace decision](docs/adr/0001-workspace.md), [roadmap](ROADMAP.md) and [agent guide](AGENTS.md).
 
 ## Project status
 

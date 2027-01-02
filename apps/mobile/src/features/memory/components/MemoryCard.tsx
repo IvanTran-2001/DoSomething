@@ -1,6 +1,7 @@
 import type { Memory } from '@dosomething/domain';
 import { memo } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { PaperText } from '../../../ui/PaperText';
 import { styles } from '../styles';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
@@ -10,8 +11,8 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
 export const MemoryCard = memo(function MemoryCard({ memory }: { memory: Memory }) {
   return (
     <View style={styles.row}>
-      <Text style={styles.note}>{memory.text}</Text>
-      <Text style={styles.detail}>{dateFormat.format(new Date(memory.capturedAt))}</Text>
+      <PaperText selectable>{memory.text}</PaperText>
+      <PaperText variant="caption">{dateFormat.format(new Date(memory.capturedAt))}</PaperText>
     </View>
   );
 });

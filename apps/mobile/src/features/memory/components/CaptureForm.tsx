@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react';
-import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
+import { Keyboard, TextInput, View } from 'react-native';
+import { InkButton } from '../../../ui/InkButton';
+import { PaperText } from '../../../ui/PaperText';
+import { colors } from '../../../ui/theme';
 import { styles } from '../styles';
 
 export function CaptureForm({ onSave }: { onSave: (text: string) => Promise<void> }) {
@@ -40,22 +43,16 @@ export function CaptureForm({ onSave }: { onSave: (text: string) => Promise<void
         multiline
         style={styles.input}
         placeholder="Try a pottery class…"
-        placeholderTextColor="#727771"
+        placeholderTextColor={colors.muted}
+        selectionColor={colors.pen}
         value={draft}
         onChangeText={text => {
           setDraft(text);
           setError('');
         }}
       />
-      {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-      <Pressable
-        accessibilityRole="button"
-        disabled={saving}
-        onPress={submit}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-      >
-        <Text style={styles.buttonText}>{saving ? 'Saving…' : 'Remember'}</Text>
-      </Pressable>
+      {!!error && <PaperText accessibilityRole="alert" variant="error">{error}</PaperText>}
+      <InkButton label={saving ? 'Saving…' : 'Remember'} busy={saving} onPress={submit} />
     </View>
   );
 }

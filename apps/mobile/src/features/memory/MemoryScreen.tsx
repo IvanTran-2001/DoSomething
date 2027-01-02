@@ -1,7 +1,11 @@
 import type { Memory } from '@dosomething/domain';
 import { useRef } from 'react';
-import { Button, FlatList, KeyboardAvoidingView, Platform, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, View } from 'react-native';
+import { Wordmark } from '../../ui/Wordmark';
+import { InkButton } from '../../ui/InkButton';
+import { MarkedHeading } from '../../ui/MarkedHeading';
+import { PaperPage } from '../../ui/PaperPage';
+import { PaperText } from '../../ui/PaperText';
 import { CaptureForm } from './components/CaptureForm';
 import { MemoryCard } from './components/MemoryCard';
 import { useMemories } from './hooks/useMemories';
@@ -18,54 +22,49 @@ export function MemoryScreen() {
 
   if (status !== 'ready') {
     return (
-      <SafeAreaView style={styles.page}>
+      <PaperPage>
         <View style={styles.content}>
           {status === 'loading' ? (
-            <Text style={styles.detail}>Loading memories…</Text>
+            <PaperText variant="caption">Loading memories…</PaperText>
           ) : (
             <>
-              <Text accessibilityRole="alert" style={styles.error}>Couldn’t load your memories.</Text>
-              <Button title="Try again" onPress={retry} />
+              <PaperText accessibilityRole="alert" variant="error">Couldn’t load your memories.</PaperText>
+              <InkButton label="Try again" onPress={retry} />
             </>
           )}
         </View>
-      </SafeAreaView>
+      </PaperPage>
     );
   }
 
   return (
-    <SafeAreaView style={styles.page}>
-      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <FlatList
-          ref={list}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          data={memories}
-          renderItem={({ item }) => <MemoryCard memory={item} />}
-          ListHeaderComponent={
-            <View>
-              <View style={styles.brand}>
-                <View style={styles.sun} />
-                <Text style={styles.wordmark}>DoSomething</Text>
-              </View>
-              <Text accessibilityRole="header" style={styles.title}>What would you like to try?</Text>
-              <CaptureForm onSave={save} />
-              <Text style={styles.notice}>Saved on this device.</Text>
-              <View style={styles.section}>
-                <Text accessibilityRole="header" style={styles.heading}>Memories</Text>
-                <Text accessibilityLiveRegion="polite" style={styles.count}>{memories.length}</Text>
-              </View>
+    <PaperPage>
+      <FlatList
+        ref={list}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        data={memories}
+        renderItem={({ item }) => <MemoryCard memory={item} />}
+        ListHeaderComponent={
+          <View>
+            <Wordmark />
+            <PaperText accessibilityRole="header" variant="title" style={styles.title}>What would you like to try?</PaperText>
+            <CaptureForm onSave={save} />
+            <PaperText variant="caption" style={styles.notice}>Saved on this device.</PaperText>
+            <View style={styles.section}>
+              <MarkedHeading>Memories</MarkedHeading>
+              <PaperText accessibilityLiveRegion="polite" style={styles.count}>{memories.length}</PaperText>
             </View>
-          }
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyTitle}>No memories yet</Text>
-              <Text style={styles.detail}>Add an idea or paste a link above.</Text>
-            </View>
-          }
-        />
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <PaperText variant="label">No memories yet</PaperText>
+            <PaperText variant="caption">Add an idea or paste a link above.</PaperText>
+          </View>
+        }
+      />
+    </PaperPage>
   );
 }
