@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/IvanTran-2001/DoSomething/actions/workflows/ci.yml/badge.svg)](https://github.com/IvanTran-2001/DoSomething/actions/workflows/ci.yml)
 
-A mobile assistant for remembering things you want to try and rediscovering them when the moment fits. This scaffold displays the app name. It collects no personal data.
+A mobile assistant for remembering things you want to try and rediscovering them when the moment fits. Type an idea or paste a link and tap **Remember**. The list shows the newest captures first. Memories persist in SQLite on this device. There is no cloud sync or in-app deletion yet. Use synthetic notes while testing.
 
 ## Run locally
 
@@ -27,4 +27,4 @@ Early development. The project name is provisional. Ownership and project licens
 
 ## Memory domain
 
-The [memory store](packages/domain/src/memory.ts) supports capture, lookup by ID and newest-first listing in one session. It is independent of the mobile UI. Run `pnpm test` with Node 24 to exercise the [acceptance criteria](docs/memory.md) using synthetic data.
+The [memory store](packages/domain/src/memory.ts) supports capture, lookup by ID and newest-first listing in one session. The [mobile repository](apps/mobile/src/features/memory/memoryRepository.ts) uses the shared text validation rule and stores captures in SQLite. Run `pnpm test` with Node 24 to exercise the [acceptance criteria](docs/memory.md) using synthetic data.
