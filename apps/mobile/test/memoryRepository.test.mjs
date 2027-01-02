@@ -92,3 +92,44 @@ test('search ignores case and handles literal symbols, Unicode and empty input',
   assert.deepEqual(searchMemories(notes, 'caf'), notes);
   assert.equal(searchMemories(notes, ' '), notes);
 });
+
+test('legacy notes survive preview setup, reopening, late responses and row ID reuse', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'dosomething-links-'));
+  const file = join(dir, 'legacy.db');
+  let db = new DatabaseSync(file);
+  t.after(() => {
+    if (db.isOpen) db.close();
+    rmSync(dir, { recursive: true });
+  });
+  db.exec(`CREATE TABLE memories (id INTEGER PRIMARY KEY, text TEXT NOT NULL, capturedAt TEXT NOT NULL);
+    INSERT INTO memories VALUES (1, 'Try https://example.org', '2026-01-01T00:00:00.000Z');`);
+  const repo = await createMemoryRepository(adapter(db), now);
+  const [original] = await repo.list();
+  const preview = { title: 'Garden', description: 'Weekend workshop' };
+  assert.equal(await repo.savePreview(original, preview), true);
+  db.close();
+  db = new DatabaseSync(file);
+  const reopened = await createMemoryRepository(adapter(db), now);
+  const notes = await reopened.list();
+  assert.deepEqual(notes, [{ ...original, preview }]);
+  assert.equal(searchMemories(notes, 'garden').length, 1);
+  assert.equal(searchMemories(notes, 'workshop').length, 1);
+  await reopened.edit(original.id, 'Edited');
+  assert.equal(await reopened.savePreview(original, preview), false);
+  const [edited] = await reopened.list();
+  assert.equal(edited.preview, undefined);
+  await reopened.savePreview(edited, preview);
+  await reopened.remove(edited.id);
+  assert.equal(await reopened.savePreview(edited, preview), false);
+  const replacement = await reopened.capture('New note');
+  assert.deepEqual(await reopened.list(), [replacement]);
+});
+
+test('a damaged preview cannot hide a saved note', async t => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const repo = await createMemoryRepository(adapter(db), now);
+  const note = await repo.capture('https://example.org');
+  db.prepare('INSERT INTO link_previews VALUES (?, ?)').run(note.id, '{invalid');
+  assert.deepEqual(await repo.list(), [note]);
+});

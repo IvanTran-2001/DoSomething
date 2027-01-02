@@ -22,5 +22,10 @@ export const styles = StyleSheet.create({
   section: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xl },
   count: { color: colors.pen },
   empty: { gap: space.xs, paddingVertical: space.md },
+  preview: {
+    borderLeftWidth: 3, borderLeftColor: colors.pen, paddingLeft: space.md,
+    gap: space.xs, alignItems: 'flex-start',
+  },
+  thumbnail: { width: '100%', height: 150, borderRadius: space.sm },
   row: { paddingBottom: space.md, borderBottomWidth: 1, borderColor: colors.rule, gap: space.xs },
 });

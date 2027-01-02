@@ -1,6 +1,8 @@
 import type { Memory } from '@dosomething/domain';
 import { openDatabaseAsync } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { fetch } from 'expo/fetch';
+import { loadPreview } from '../links';
+import { useCallback, useEffect, useState } from 'react';
 import { createMemoryRepository } from '../memoryRepository';
 
 type Repository = Awaited<ReturnType<typeof createMemoryRepository>>;
@@ -45,11 +47,21 @@ export function useMemories() {
     setMemories(previous => [saved, ...previous]);
   }
 
+  const previewLink = useCallback(async (memory: Memory, url: URL) => {
+    const preview = await loadPreview(url, fetch);
+    const repo = await connect();
+    if (await repo.savePreview(memory, preview)) {
+      setMemories(previous => previous.map(item =>
+        item === memory ? Object.freeze({ ...item, preview }) : item
+      ));
+    }
+  }, []);
+
   async function edit(id: string, text: string) {
     const repo = await connect();
     await repo.edit(id, text);
     setMemories(previous => previous.map(item =>
-      item.id === id ? Object.freeze({ ...item, text }) : item
+      item.id === id ? Object.freeze({ id, text, capturedAt: item.capturedAt }) : item
     ));
   }
 
@@ -59,5 +71,5 @@ export function useMemories() {
     setMemories(previous => previous.filter(item => item.id !== id));
   }
 
-  return { memories, capture, edit, remove, status, retry };
+  return { memories, capture, edit, remove, previewLink, status, retry };
 }
